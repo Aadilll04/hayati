@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rahin & Aadil Mega Puzzle Adventure</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      font-family: 'Poppins', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body { 
+      background: linear-gradient(135deg, #ff758c, #ff7eb3);
+      overflow-x: hidden; 
+      min-height: 100vh;
+      touch-action: manipulation;
+    }
+    .shake { animation: shake 0.4s; }
+    @keyframes shake { 
+      0%{transform:translateX(0);}
+      25%{transform:translateX(-5px);}
+      50%{transform:translateX(5px);}
+      75%{transform:translateX(-5px);}
+      100%{transform:translateX(0);} 
+    }
+    .pulse { animation: pulse 1.5s infinite; }
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.05); opacity: 0.8; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .bounce { animation: bounce 0.3s; }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .heartBeat { animation: heartbeat 0.8s infinite; }
+    @keyframes heartbeat {
+      0% { transform: scale(1); }
+      25% { transform: scale(1.1); }
+      50% { transform: scale(1); }
+      75% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    .float { animation: float 3s ease-in-out infinite; }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .spin { animation: spin 0.5s linear; }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .fade-in { animation: fadeIn 0.4s ease-in; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hidden-stage {
+      display: none !important;
+    }
+    .game-container {
+      max-width: 100%;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .memory-card { 
+      perspective: 1000px; 
+      transform-style: preserve-3d;
+      transition: transform 0.3s;
+    }
+    .memory-card.flipped {
+      transform: rotateY(180deg);
+    }
+    .memory-card-front, .memory-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .memory-card-back {
+      background: linear-gradient(45deg, #ff6b8b, #ff8e53);
+      transform: rotateY(180deg);
+    }
+    .memory-card-front {
+      background: rgba(255, 255, 255, 0.3);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+    /* Mobile optimizations */
+    button, input, .touch-target {
+      min-height: 44px;
+      min-width: 44px;
+    }
+    .emoji-large {
+      font-size: 2.5rem;
+    }
+    .no-select {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.1);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 3px;
+    }
+    /* Image puzzle styles */
+    .puzzle-container {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      width: 300px;
+      height: 300px;
+      margin: 0 auto;
+    }
+    .puzzle-piece {
+      background-size: 300px 300px;
+      border: 1px solid white;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .puzzle-piece:hover {
+      transform: scale(1.02);
+    }
+    .puzzle-piece.dragging {
+      opacity: 0.8;
+      z-index: 100;
+    }
+    .puzzle-slot {
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px dashed rgba(255, 255, 255, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .puzzle-slot.correct {
+      border-color: #4ade80;
+      background: rgba(74, 222, 128, 0.1);
+    }
+    /* Heart catcher game */
+    .falling-heart {
+      animation: fallDown 2s linear forwards;
+    }
+    @keyframes fallDown {
+      0% { transform: translateY(-50px); opacity: 1; }
+      100% { transform: translateY(400px); opacity: 0.8; }
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen text-center p-2 md:p-4 no-select">
+
+<div class="game-container">
+  <!-- STAGE 1: Irritating Button -->
+  <div id="stage1" class="fade-in flex flex-col items-center gap-4 md:gap-6">
+    <h2 class="text-2xl md:text-3xl text-white font-bold">Rahin… Tap the button 👇😏</h2>
+    <p class="text-white text-sm md:text-base text-center px-4">Aadil made this special button just for you! Keep tapping... 😉</p>
+    <button id="escapeBtn" class="px-6 py-4 md:px-8 md:py-4 bg-red-600 text-white rounded-full shadow-xl text-lg md:text-xl pulse touch-target w-48 md:w-56">Tap Me 😉</button>
+  </div>
+
+  <!-- STAGE 2: Secret Word Puzzle -->
+  <div id="stage2" class="hidden-stage flex flex-col items-center gap-4 md:gap-6">
+    <h2 class="text-2xl md:text-3xl text-white font-bold">Stage 2: Secret Word 🔐</h2>
+    <p class="text-white text-center px-2">Hint: Aadil calls you this when you're cute-angry 🤭</p>
+    
+    <input id="passInput" type="text" placeholder="Enter the word..." class="px-4 py-3 rounded-lg shadow-xl w-full max-w-xs text-center text-lg touch-target" />
+    
+    <button id="passBtn" class="px-8 py-3 bg-purple-500 rounded-full text-white font-bold touch-target w-40">Unlock 🔓</button>
+    
+    <!-- Hint Button that irritates -->
+    <button id="hintBtn" class="px-6 py-2 bg-yellow-500 rounded-lg text-white mt-2 text-sm touch-target w-40">Need a hint? Click me</button>
+    
+    <p id="hintText" class="hidden text-yellow-200 font-bold mt-2 px-4 text-center">Hint: It rhymes with "buffer" 😏</p>
+    <p id="passWrong" class="hidden text-red-200 mt-2">Wrong! 😤 Try again!</p>
+  </div>
+
+  <!-- STAGE 3: Emoji Danger Puzzle -->
+  <div id="stage3" class="hidden-stage flex flex-col items-center gap-4 md:gap-6">
+    <h2 class="text-2xl md:text-3xl text-white font-bold">Stage 3: Dangerous Emoji Alert! 😨</h2>
+    <p class="text-white text-center px-2 md:text-lg">Which emoji makes Aadil the most scared? 👇</p>
+
+    <div class="grid grid-cols-3 gap-4 md:gap-6 emoji-large mt-2">
+      <div class="danger emoji cursor-pointer active:scale-95 transition-transform touch-target p-2 rounded-lg">😡</div>
+      <div class="danger emoji cursor-pointer active:scale-95 transition-transform touch-target p-2 rounded-lg">😤</div>
+      <div class="correctEmoji emoji cursor-pointer active:scale-95 transition-transform touch-target p-2 rounded-lg">🙂</div>
+      <div class="danger emoji cursor-pointer active:scale-95 transition-transform touch-target p-2 rounded-lg">😠</div>
+      <div class="danger emoji cursor-pointer active:scale-95 transition-transform touch-target p-2 rounded-lg">🤬</div>
+      <div class="danger emoji cursor-pointer active:scale-95 transition-transform touch-target p-2 rounded-lg">😑</div>
+    </div>
+
+    <p id="dangerWrong" class="hidden text-red-200 text-center px-4 mt-2">Wrong! 😭 Aadil is only scared of your fake calm face 🙂</p>
+  </div>
+
+  <!-- STAGE 4: MEMORY FLIP GAME -->
+  <div id="stage4" class="hidden-stage flex flex-col items-center gap-4 md:gap-6">
+    <h2 class="text-2xl md:text-3xl text-white font-bold">Stage 4: Memory Love Game 🧠💘</h2>
+    <p class="text-white text-center px-2 md:text-lg">Match the pairs! Find all 4 pairs to win 😘</p>
+
+    <div id="memoryGrid" class="grid grid-cols-4 gap-3 md:gap-4 mt-2 md:mt-4"></div>
+    
+    <div class="flex justify-between w-full max-w-xs mt-3 md:mt-4">
+      <p id="memScore" class="text-white text-lg">Matches: 0/4</p>
+      <p id="memMoves" class="text-white text-lg">Moves: 0</p>
+    </div>
+    
+    <button id="resetMemory" class="px-6 py-2 bg-blue-500 rounded-lg text-white mt-1 touch-target">Restart Game</button>
+  </div>
+
+  <!-- STAGE 5: IMAGE LOVE PUZZLE GAME -->
+  <div id="stage5" class="hidden-stage flex flex-col items-center gap-4 md:gap-6">
+    <h2 class="text-2xl md:text-3xl text-white font-bold">Stage 5: Love Image Puzzle 🧩💖</h2>
+    <p class="text-white text-center px-2 md:text-lg">Reveal the hidden love message! Match the image pieces</p>
+    
+    <!-- Hidden canvas for image generation -->
+    <canvas id="puzzleCanvas" class="hidden"></canvas>
+    
+    <div class="flex flex-col md:flex-row gap-4 w-full max-w-3xl">
+      <!-- Puzzle Board -->
+      <div class="flex-1">
+        <div class="bg-white/10 rounded-xl p-4">
+          <h3 class="text-white text-lg mb-3">Puzzle Board 🧩</h3>
+          <div id="puzzleBoard" class="grid grid-cols-3 gap-2 bg-white/5 p-3 rounded-lg" style="width: 250px; height: 250px; margin: 0 auto;">
+            <!-- Puzzle slots will be generated here -->
+          </div>
+        </div>
+      </div>
+      
+      <!-- Pieces Pool -->
+      <div class="flex-1">
+        <div class="bg-white/10 rounded-xl p-4">
+          <h3 class="text-white text-lg mb-3">Puzzle Pieces 🔤</h3>
+          <div id="piecesPool" class="grid grid-cols-3 gap-2 bg-white/5 p-3 rounded-lg" style="width: 250px; height: 250px; margin: 0 auto;">
+            <!-- Puzzle pieces will be generated here -->
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="flex flex-col md:flex-row justify-between items-center w-full max-w-md mt-3 gap-3">
+      <div class="text-center">
+        <p class="text-white text-sm">Pieces Placed</p>
+        <p id="puzzleProgress" class="text-white text-xl font-bold">0/9</p>
+      </div>
+      <div class="text-center">
+        <p class="text-white text-sm">Time</p>
+        <p id="puzzleTime" class="text-white text-xl font-bold">120s</p>
+      </div>
+      <div class="text-center">
+        <p class="text-white text-sm">Hints</p>
+        <p id="puzzleHints" class="text-white text-xl font-bold">3</p>
+      </div>
+    </div>
+    
+    <div class="flex flex-wrap gap-3 mt-2 justify-center">
+      <button id="startPuzzle" class="px-6 py-3 bg-green-500 rounded-lg text-white font-bold touch-target">Start Puzzle 🧩</button>
+      <button id="hintPuzzle" class="px-6 py-3 bg-yellow-500 rounded-lg text-white font-bold touch-target">Use Hint 💡</button>
+      <button id="solvePuzzle" class="px-6 py-3 bg-purple-500 rounded-lg text-white font-bold touch-target hidden">Auto Solve 🔮</button>
+    </div>
+    
+    <p class="text-white text-xs md:text-sm mt-3 text-center px-4">
+      🎯 Drag pieces from right to left!<br>
+      💡 Use hints when stuck (3 available)<br>
+      ⏱️ Complete within 120 seconds!
+    </p>
+  </div>
+
+  <!-- FINAL SCREEN -->
+  <div id="final" class="hidden-stage flex flex-col items-center gap-4 md:gap-6 text-white">
+    <!-- Floating hearts background -->
+    <div class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+      <div class="absolute text-4xl animate-pulse" style="top: 10%; left: 10%;">💖</div>
+      <div class="absolute text-4xl animate-pulse" style="top: 30%; right: 15%; animation-delay: 0.5s;">💕</div>
+      <div class="absolute text-4xl animate-pulse" style="bottom: 20%; left: 20%; animation-delay: 1s;">💘</div>
+      <div class="absolute text-4xl animate-pulse" style="top: 60%; right: 25%; animation-delay: 1.5s;">💝</div>
+    </div>
+    
+    <div class="heartBeat text-6xl md:text-8xl mb-2 relative z-10">🎉💖🎊</div>
+    <h1 class="text-3xl md:text-5xl font-bold text-center relative z-10">CONGRATULATIONS RAHIN! 🏆</h1>
+    <p class="text-lg md:text-xl text-center px-2 relative z-10">You've conquered all 5 love challenges! You're incredible! ✨</p>
+    
+    <!-- Trophy Animation -->
+    <div class="relative mt-4">
+      <div class="text-6xl md:text-8xl float">🏆</div>
+      <div class="absolute -inset-4 bg-yellow-500/20 rounded-full blur-xl"></div>
+    </div>
+    
+    <!-- Special Message from Aadil -->
+    <div class="bg-gradient-to-r from-pink-500/90 to-purple-500/90 p-6 md:p-8 rounded-2xl mt-6 w-full max-w-md relative z-10 border-2 border-white/30 shadow-2xl">
+      <div class="text-4xl mb-4">💌</div>
+      <p class="text-xl md:text-2xl font-bold mb-4 text-center">A Special Message from Aadil:</p>
+      <p class="text-lg italic text-center mb-6">
+        "My amazing Rahin,<br>
+        You solved every puzzle I created!<br>
+        You're my ultimate winner in every way! 💖"
+      </p>
+      <div class="flex items-center justify-center gap-2">
+        <div class="text-3xl">🤗</div>
+        <div class="h-1 w-20 bg-white/50"></div>
+        <div class="text-3xl">💋</div>
+        <div class="h-1 w-20 bg-white/50"></div>
+        <div class="text-3xl">🥰</div>
+      </div>
+    </div>
+    
+    <!-- YOUR REWARDS SECTION -->
+    <div class="bg-white/20 backdrop-blur-sm p-6 md:p-8 rounded-2xl mt-6 w-full max-w-md relative z-10 border border-white/20 shadow-xl">
+      <p class="text-2xl md:text-3xl font-bold mb-6 text-center text-yellow-300">🎁 YOUR REWARDS FROM AADIL 🎁</p>
+      
+      <!-- Animated Rewards List -->
+      <div class="space-y-4 text-left">
+        <!-- Reward 1 - Two Kisses -->
+        <div class="flex items-center gap-4 p-3 bg-gradient-to-r from-pink-500/20 to-red-500/20 rounded-xl">
+          <div class="text-3xl heartBeat">💋</div>
+          <div>
+            <p class="font-bold text-lg">Two Romantic Kisses</p>
+            <p class="text-sm opacity-90">One on each cheek! 😘</p>
+          </div>
+          <div class="ml-auto text-2xl">x2</div>
+        </div>
+        
+        <!-- Reward 2 - One Tight Hug -->
+        <div class="flex items-center gap-4 p-3 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-xl">
+          <div class="text-3xl float">🤗</div>
+          <div>
+            <p class="font-bold text-lg">One Tight Bear Hug</p>
+            <p class="text-sm opacity-90">Warm and cozy! 🧸</p>
+          </div>
+          <div class="ml-auto text-2xl">x1</div>
+        </div>
+        
+        <!-- Reward 3 - Special Date -->
+        <div class="flex items-center gap-4 p-3 bg-gradient-to-r from-green-500/20 to-teal-500/20 rounded-xl">
+          <div class="text-3xl pulse">🌹</div>
+          <div>
+            <p class="font-bold text-lg">Romantic Date Night</p>
+            <p class="text-sm opacity-90">Your choice of place! 🍽️</p>
+          </div>
+        </div>
+      </div>
+      
+      <!-- CLAIM YOUR REWARDS SECTION -->
+      <div class="mt-8 p-4 bg-gradient-to-r from-pink-500 to-purple-500 rounded-xl">
+        <p class="text-xl font-bold mb-2 text-center">🎯 Claim Your Kisses & Hugs:</p>
+        <p class="text-sm mb-4 text-center">Click the link below and message Aadil to claim your prizes!</p>
+        
+        <!-- Instagram DM Link -->
+        <a href="https://www.instagram.com/direct/inbox/" 
+           target="_blank"
+           class="block px-8 py-4 bg-white text-purple-600 font-bold rounded-lg text-lg touch-target shadow-lg transform transition-transform hover:scale-105 active:scale-95 no-underline text-center mb-3">
+          💬 CLICK HERE TO MESSAGE AADIL ON INSTAGRAM 💬
+        </a>
+        
+        <p class="text-sm text-center opacity-80">
+          Then send him this message:<br>
+          <span class="text-yellow-300 font-bold">"I completed your game! Now give me my 2 kisses and 1 tight hug! 😘🤗"</span>
+        </p>
+      </div>
+    </div>
+    
+    <!-- Performance Stats -->
+    <div class="bg-gradient-to-r from-indigo-500/20 to-blue-500/20 p-6 rounded-2xl mt-6 w-full max-w-md relative z-10">
+      <p class="text-xl md:text-2xl font-bold mb-4 text-center">🏅 Your Performance Stats 🏅</p>
+      <div class="grid grid-cols-2 gap-4">
+        <div class="text-center p-3 bg-white/10 rounded-xl">
+          <p class="text-sm opacity-80">Memory Game</p>
+          <p id="finalMemoryMoves" class="text-2xl font-bold">- moves</p>
+        </div>
+        <div class="text-center p-3 bg-white/10 rounded-xl">
+          <p class="text-sm opacity-80">Puzzle Time</p>
+          <p id="finalPuzzleTime" class="text-2xl font-bold">- seconds</p>
+        </div>
+        <div class="text-center p-3 bg-white/10 rounded-xl">
+          <p class="text-sm opacity-80">Total Score</p>
+          <p id="finalTotalScore" class="text-2xl font-bold text-yellow-300">- pts</p>
+        </div>
+        <div class="text-center p-3 bg-white/10 rounded-xl">
+          <p class="text-sm opacity-80">Hints Used</p>
+          <p id="finalHintsUsed" class="text-2xl font-bold">- /3</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Final Message -->
+    <p class="text-lg md:text-xl mt-6 text-center px-2 relative z-10">
+      You proved that love can solve any puzzle! 💘<br>
+      You're absolutely amazing, Rahin! ✨<br>
+      <span class="text-yellow-300 font-bold">Now go claim your kisses and hugs! 💋🤗</span>
+    </p>
+    
+    <!-- Action Buttons -->
+    <div class="flex flex-col md:flex-row gap-4 mt-8 relative z-10">
+      <button id="restartGame" class="px-8 py-3 bg-gradient-to-r from-green-500 to-emerald-600 rounded-lg text-white font-bold touch-target shadow-lg">
+        Play Again 🔄
+      </button>
+      <button id="shareGame" class="px-8 py-3 bg-gradient-to-r from-pink-500 to-rose-600 rounded-lg text-white font-bold touch-target shadow-lg">
+        Share Screenshot 📸
+      </button>
+    </div>
+    
+    <!-- Signature -->
+    <p class="text-sm md:text-base mt-8 opacity-75 text-center relative z-10">
+      Made with infinite ❤️ by Aadil for his incredible Rahin<br>
+      <span class="text-xs opacity-60">P.S. The rewards are real! Don't forget to claim them! 😉</span>
+    </p>
+    
+    <!-- Confetti Effect Container -->
+    <div id="confettiContainer" class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none"></div>
+  </div>
+
+  <!-- PROGRESS BAR -->
+  <div class="mt-6 md:mt-8 px-2">
+    <p class="text-white mb-1 text-sm md:text-base">Progress: <span id="currentStage">1</span>/5</p>
+    <div class="w-full bg-white/20 rounded-full h-2 md:h-3">
+      <div id="progressBar" class="bg-gradient-to-r from-green-400 to-blue-500 h-2 md:h-3 rounded-full transition-all duration-500" style="width: 20%"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Game State
+let currentStage = 1;
+let totalStages = 5;
+let gameStats = {
+  memoryMoves: 0,
+  puzzleTime: 0,
+  totalScore: 0,
+  hintsUsed: 0,
+  puzzleCompleted: false
+};
+
+// Update progress bar
+function updateProgress() {
+  const progress = (currentStage / totalStages) * 100;
+  document.getElementById('progressBar').style.width = `${progress}%`;
+  document.getElementById('currentStage').textContent = currentStage;
+}
+
+// Show specific stage
+function showStage(stageNumber) {
+  document.querySelectorAll('[id^="stage"]').forEach(stage => {
+    stage.classList.add('hidden-stage');
+  });
+  document.getElementById('final').classList.add('hidden-stage');
+  
+  const stageElement = document.getElementById(`stage${stageNumber}`);
+  if (stageElement) {
+    stageElement.classList.remove('hidden-stage');
+    stageElement.classList.add('fade-in');
+    currentStage = stageNumber;
+    updateProgress();
+    
+    if (window.innerWidth <= 768) {
+      window.scrollTo(0, 0);
+      document.activeElement?.blur();
+    }
+  }
+}
+
+// STAGE 1: Irritating Button
+let tapCount = 0;
+const escapeBtn = document.getElementById("escapeBtn");
+
+escapeBtn.addEventListener("click", (e) => {
+  tapCount++;
+  
+  if (tapCount < 5) {
+    const maxX = window.innerWidth - 160;
+    const maxY = window.innerHeight - 160;
+    
+    escapeBtn.style.position = "absolute";
+    escapeBtn.style.top = Math.random() * maxY + "px";
+    escapeBtn.style.left = Math.random() * maxX + "px";
+    
+    escapeBtn.classList.add('shake');
+    setTimeout(() => escapeBtn.classList.remove('shake'), 400);
+    
+    const texts = ["Catch me! 🏃‍♂️", "Almost there! 😏", "One more! 👀", "Gotcha? 😜"];
+    escapeBtn.textContent = texts[Math.floor(Math.random() * texts.length)];
+  } else {
+    escapeBtn.textContent = "You got me! 😘";
+    escapeBtn.classList.add('heartBeat');
+    setTimeout(() => {
+      showStage(2);
+      escapeBtn.classList.remove('heartBeat');
+      escapeBtn.style.position = "static";
+      escapeBtn.textContent = "Tap Me 😉";
+      tapCount = 0;
+    }, 1000);
+  }
+  
+  e.preventDefault();
+});
+
+// STAGE 2: Secret Word Puzzle with Annoying Hint
+let hintClicks = 0;
+const hintBtn = document.getElementById("hintBtn");
+const hintText = document.getElementById("hintText");
+
+hintBtn.addEventListener("click", (e) => {
+  hintClicks++;
+  
+  if (hintClicks === 1) {
+    hintBtn.textContent = "Hint ki zarurat pad gayi apko? 😏";
+    hintBtn.classList.add('shake');
+    
+    const maxX = window.innerWidth - 200;
+    const maxY = window.innerHeight - 100;
+    hintBtn.style.position = "absolute";
+    hintBtn.style.top = Math.random() * maxY + "px";
+    hintBtn.style.left = Math.random() * maxX + "px";
+    
+    setTimeout(() => hintBtn.classList.remove('shake'), 400);
+  } 
+  else if (hintClicks === 2) {
+    hintBtn.textContent = "Okay last time... click me again! 😄";
+    hintBtn.classList.add('spin');
+    
+    const maxX = window.innerWidth - 200;
+    const maxY = window.innerHeight - 100;
+    hintBtn.style.top = Math.random() * maxY + "px";
+    hintBtn.style.left = Math.random() * maxX + "px";
+    
+    setTimeout(() => hintBtn.classList.remove('spin'), 500);
+  } 
+  else if (hintClicks === 3) {
+    hintBtn.textContent = "Here's your hint! 😊";
+    hintBtn.classList.add('bounce');
+    hintBtn.style.position = "static";
+    
+    hintText.classList.remove('hidden');
+    
+    setTimeout(() => {
+      hintBtn.classList.remove('bounce');
+      hintBtn.disabled = true;
+      hintBtn.classList.add('opacity-50');
+    }, 500);
+  }
+  
+  e.preventDefault();
+});
+
+document.getElementById("passBtn").addEventListener("click", () => {
+  const passInput = document.getElementById("passInput");
+  const passWrong = document.getElementById("passWrong");
+  
+  if (passInput.value.toLowerCase().trim() === "duffer") {
+    showStage(3);
+    passWrong.classList.add("hidden");
+  } else {
+    passWrong.classList.remove("hidden");
+    passInput.classList.add("shake");
+    setTimeout(() => {
+      passInput.classList.remove("shake");
+      passInput.value = "";
+      passInput.focus();
+    }, 500);
+  }
+});
+
+// STAGE 3: Emoji Danger Puzzle
+document.querySelectorAll('.emoji').forEach(e => {
+  e.addEventListener('click', (event) => {
+    const dangerWrong = document.getElementById("dangerWrong");
+    
+    if (e.classList.contains('correctEmoji')) {
+      e.classList.add('heartBeat');
+      setTimeout(() => {
+        showStage(4);
+      }, 800);
+    } else {
+      dangerWrong.classList.remove('hidden');
+      e.classList.add('shake');
+      setTimeout(() => e.classList.remove('shake'), 500);
+      
+      setTimeout(() => {
+        dangerWrong.classList.add('hidden');
+      }, 2000);
+    }
+    
+    event.preventDefault();
+  });
+});
+
+// STAGE 4: Memory Match Game
+let memoryGame = {
+  cards: ['❤️', '❤️', '💋', '💋', '😘', '😘', '💖', '💖'],
+  flippedCards: [],
+  matchedPairs: 0,
+  moves: 0,
+  gameStarted: false
+};
+
+function initializeMemoryGame() {
+  const memoryGrid = document.getElementById("memoryGrid");
+  memoryGrid.innerHTML = '';
+  memoryGame.flippedCards = [];
+  memoryGame.matchedPairs = 0;
+  memoryGame.moves = 0;
+  memoryGame.gameStarted = true;
+  
+  const shuffledCards = [...memoryGame.cards].sort(() => Math.random() - 0.5);
+  
+  shuffledCards.forEach((emoji, index) => {
+    const card = document.createElement("div");
+    card.className = "memory-card w-14 h-14 md:w-16 md:h-16 cursor-pointer relative touch-target";
+    card.dataset.emoji = emoji;
+    card.dataset.index = index;
+    
+    const front = document.createElement("div");
+    front.className = "memory-card-front text-2xl md:text-3xl";
+    front.innerHTML = "❓";
+    
+    const back = document.createElement("div");
+    back.className = "memory-card-back text-2xl md:text-3xl";
+    back.innerHTML = emoji;
+    
+    card.appendChild(front);
+    card.appendChild(back);
+    
+    card.addEventListener('click', () => flipMemoryCard(card));
+    card.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      if (!card.classList.contains('flipped') && !card.classList.contains('matched')) {
+        card.classList.add('active:scale-95');
+      }
+    });
+    
+    memoryGrid.appendChild(card);
+  });
+  
+  updateMemoryDisplay();
+}
+
+function flipMemoryCard(card) {
+  if (!memoryGame.gameStarted || 
+      memoryGame.flippedCards.length >= 2 || 
+      card.classList.contains('flipped') || 
+      card.classList.contains('matched')) {
+    return;
+  }
+  
+  card.classList.add('flipped');
+  memoryGame.flippedCards.push(card);
+  
+  if (memoryGame.flippedCards.length === 2) {
+    memoryGame.moves++;
+    gameStats.memoryMoves = memoryGame.moves;
+    const [card1, card2] = memoryGame.flippedCards;
+    
+    if (card1.dataset.emoji === card2.dataset.emoji) {
+      setTimeout(() => {
+        card1.classList.add('matched');
+        card2.classList.add('matched');
+        memoryGame.matchedPairs++;
+        memoryGame.flippedCards = [];
+        updateMemoryDisplay();
+        
+        if (memoryGame.matchedPairs === 4) {
+          setTimeout(() => {
+            showStage(5);
+            initializePuzzleGame();
+          }, 1000);
+        }
+      }, 500);
+    } else {
+      setTimeout(() => {
+        card1.classList.remove('flipped');
+        card2.classList.remove('flipped');
+        memoryGame.flippedCards = [];
+      }, 800);
+    }
+    updateMemoryDisplay();
+  }
+}
+
+function updateMemoryDisplay() {
+  document.getElementById("memScore").textContent = `Matches: ${memoryGame.matchedPairs}/4`;
+  document.getElementById("memMoves").textContent = `Moves: ${memoryGame.moves}`;
+}
+
+document.getElementById("resetMemory").addEventListener("click", initializeMemoryGame);
+
+// STAGE 5: IMAGE PUZZLE GAME
+let puzzleGame = {
+  pieces: 9,
+  placedPieces: 0,
+  time: 120,
+  hints: 3,
+  gameActive: false,
+  timer: null,
+  piecesData: [],
+  correctPositions: {},
+  dragPiece: null,
+  gameStarted: false
+};
+
+// Generate love-themed puzzle image
+function generatePuzzleImage() {
+  const canvas = document.getElementById('puzzleCanvas');
+  const ctx = canvas.getContext('2d');
+  
+  canvas.width = 300;
+  canvas.height = 300;
+  
+  // Create gradient background
+  const gradient = ctx.createLinearGradient(0, 0, 300, 300);
+  gradient.addColorStop(0, '#ff6b8b');
+  gradient.addColorStop(1, '#ff8e53');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 300, 300);
+  
+  // Draw big heart
+  ctx.fillStyle = '#ff3366';
+  ctx.beginPath();
+  ctx.moveTo(150, 100);
+  ctx.bezierCurveTo(150, 60, 200, 40, 200, 80);
+  ctx.bezierCurveTo(200, 120, 150, 140, 150, 160);
+  ctx.bezierCurveTo(150, 140, 100, 120, 100, 80);
+  ctx.bezierCurveTo(100, 40, 150, 60, 150, 100);
+  ctx.closePath();
+  ctx.fill();
+  
+  // Draw text
+  ctx.fillStyle = 'white';
+  ctx.font = 'bold 24px Arial';
+  ctx.textAlign = 'center';
+  ctx.fillText('Rahin + Aadil', 150, 210);
+  ctx.font = 'bold 28px Arial';
+  ctx.fillText('= Forever 💖', 150, 250);
+  
+  return canvas.toDataURL();
+}
+
+function initializePuzzleGame() {
+  const puzzleBoard = document.getElementById('puzzleBoard');
+  const piecesPool = document.getElementById('piecesPool');
+  
+  puzzleBoard.innerHTML = '';
+  piecesPool.innerHTML = '';
+  
+  puzzleGame.placedPieces = 0;
+  puzzleGame.time = 120;
+  puzzleGame.hints = 3;
+  puzzleGame.gameActive = false;
+  puzzleGame.gameStarted = false;
+  puzzleGame.piecesData = [];
+  puzzleGame.correctPositions = {};
+  
+  document.getElementById('puzzleProgress').textContent = '0/9';
+  document.getElementById('puzzleTime').textContent = '120s';
+  document.getElementById('puzzleHints').textContent = '3';
+  document.getElementById('solvePuzzle').classList.add('hidden');
+  document.getElementById('startPuzzle').textContent = 'Start Puzzle 🧩';
+  document.getElementById('startPuzzle').classList.remove('hidden');
+  
+  const imageUrl = generatePuzzleImage();
+  
+  // Create puzzle pieces
+  const rows = 3, cols = 3;
+  const pieceWidth = 100, pieceHeight = 100;
+  
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const pieceId = `piece-${r}-${c}`;
+      const correctPosition = { row: r, col: c };
+      
+      // Create puzzle piece element
+      const piece = document.createElement('div');
+      piece.className = 'puzzle-piece touch-target cursor-move';
+      piece.id = pieceId;
+      piece.dataset.row = r;
+      piece.dataset.col = c;
+      piece.dataset.correctRow = r;
+      piece.dataset.correctCol = c;
+      
+      // Set background image for this specific piece
+      piece.style.backgroundImage = `url(${imageUrl})`;
+      piece.style.backgroundPosition = `-${c * 100}px -${r * 100}px`;
+      piece.style.width = '80px';
+      piece.style.height = '80px';
+      
+      // Add drag events
+      addDragEvents(piece);
+      
+      // Store piece data
+      puzzleGame.piecesData.push({
+        id: pieceId,
+        element: piece,
+        correctPosition,
+        currentPosition: null
+      });
+      
+      piecesPool.appendChild(piece);
+      
+      // Create empty slot on board
+      const slot = document.createElement('div');
+      slot.className = 'puzzle-slot';
+      slot.dataset.row = r;
+      slot.dataset.col = c;
+      slot.dataset.accepted = pieceId;
+      slot.style.width = '80px';
+      slot.style.height = '80px';
+      
+      puzzleBoard.appendChild(slot);
+      
+      // Store correct position
+      puzzleGame.correctPositions[pieceId] = { row: r, col: c, slot: slot };
+    }
+  }
+  
+  // Shuffle pieces in pool
+  shufflePieces(piecesPool);
+}
+
+function shufflePieces(container) {
+  for (let i = container.children.length; i >= 0; i--) {
+    container.appendChild(container.children[Math.random() * i | 0]);
+  }
+}
+
+function startPuzzleGame() {
+  if (puzzleGame.gameStarted) return;
+  
+  puzzleGame.gameActive = true;
+  puzzleGame.gameStarted = true;
+  puzzleGame.time = 120;
+  puzzleGame.placedPieces = 0;
+  
+  document.getElementById('startPuzzle').classList.add('hidden');
+  document.getElementById('solvePuzzle').classList.remove('hidden');
+  
+  // Start timer
+  startPuzzleTimer();
+}
+
+function startPuzzleTimer() {
+  clearInterval(puzzleGame.timer);
+  puzzleGame.timer = setInterval(() => {
+    if (!puzzleGame.gameActive) return;
+    
+    puzzleGame.time--;
+    document.getElementById('puzzleTime').textContent = `${puzzleGame.time}s`;
+    
+    if (puzzleGame.time <= 0) {
+      endPuzzleGame(false);
+    }
+  }, 1000);
+}
+
+function addDragEvents(element) {
+  element.addEventListener('mousedown', startDrag);
+  element.addEventListener('touchstart', startDragTouch);
+  
+  function startDrag(e) {
+    if (!puzzleGame.gameActive) return;
+    e.preventDefault();
+    element.classList.add('dragging');
+    puzzleGame.dragPiece = element;
+    
+    document.addEventListener('mousemove', drag);
+    document.addEventListener('mouseup', stopDrag);
+  }
+  
+  function startDragTouch(e) {
+    if (!puzzleGame.gameActive) return;
+    e.preventDefault();
+    element.classList.add('dragging');
+    puzzleGame.dragPiece = element;
+    
+    document.addEventListener('touchmove', dragTouch);
+    document.addEventListener('touchend', stopDrag);
+  }
+  
+  function drag(e) {
+    if (!puzzleGame.dragPiece) return;
+    const x = e.clientX;
+    const y = e.clientY;
+    puzzleGame.dragPiece.style.position = 'absolute';
+    puzzleGame.dragPiece.style.left = (x - 40) + 'px';
+    puzzleGame.dragPiece.style.top = (y - 40) + 'px';
+  }
+  
+  function dragTouch(e) {
+    if (!puzzleGame.dragPiece || !e.touches[0]) return;
+    const touch = e.touches[0];
+    const x = touch.clientX;
+    const y = touch.clientY;
+    puzzleGame.dragPiece.style.position = 'absolute';
+    puzzleGame.dragPiece.style.left = (x - 40) + 'px';
+    puzzleGame.dragPiece.style.top = (y - 40) + 'px';
+  }
+  
+  function stopDrag() {
+    if (!puzzleGame.dragPiece) return;
+    
+    const piece = puzzleGame.dragPiece;
+    piece.classList.remove('dragging');
+    
+    // Check if piece is over a slot
+    const slots = document.querySelectorAll('.puzzle-slot');
+    const pieceRect = piece.getBoundingClientRect();
+    
+    for (const slot of slots) {
+      const slotRect = slot.getBoundingClientRect();
+      
+      if (pieceRect.left < slotRect.right &&
+          pieceRect.right > slotRect.left &&
+          pieceRect.top < slotRect.bottom &&
+          pieceRect.bottom > slotRect.top) {
+        
+        const correctRow = parseInt(piece.dataset.correctRow);
+        const correctCol = parseInt(piece.dataset.correctCol);
+        const slotRow = parseInt(slot.dataset.row);
+        const slotCol = parseInt(slot.dataset.col);
+        
+        if (correctRow === slotRow && correctCol === slotCol) {
+          // Correct placement
+          piece.style.position = 'static';
+          slot.innerHTML = '';
+          slot.appendChild(piece);
+          slot.classList.add('correct');
+          piece.classList.remove('cursor-move');
+          
+          puzzleGame.placedPieces++;
+          document.getElementById('puzzleProgress').textContent = `${puzzleGame.placedPieces}/9`;
+          
+          // Visual feedback
+          piece.classList.add('bounce');
+          setTimeout(() => piece.classList.remove('bounce'), 300);
+          
+          if (puzzleGame.placedPieces === 9) {
+            endPuzzleGame(true);
+          }
+          
+          break;
+        }
+      }
+    }
+    
+    // If not placed in slot, return to pool
+    if (piece.parentElement && piece.parentElement.classList.contains('puzzle-slot')) {
+      // Already placed correctly
+    } else {
+      piece.style.position = 'static';
+      document.getElementById('piecesPool').appendChild(piece);
+    }
+    
+    puzzleGame.dragPiece = null;
+    document.removeEventListener('mousemove', drag);
+    document.removeEventListener('mouseup', stopDrag);
+    document.removeEventListener('touchmove', dragTouch);
+    document.removeEventListener('touchend', stopDrag);
+  }
+}
+
+function useHint() {
+  if (!puzzleGame.gameActive || puzzleGame.hints <= 0) return;
+  
+  puzzleGame.hints--;
+  gameStats.hintsUsed = 3 - puzzleGame.hints;
+  document.getElementById('puzzleHints').textContent = puzzleGame.hints;
+  
+  // Find first unplaced piece
+  const pieces = document.querySelectorAll('.puzzle-piece.cursor-move');
+  if (pieces.length > 0) {
+    const piece = pieces[0];
+    const correctSlot = document.querySelector(`[data-row="${piece.dataset.correctRow}"][data-col="${piece.dataset.correctCol}"]`);
+    
+    // Highlight correct slot
+    correctSlot.classList.add('bg-green-500/30');
+    correctSlot.classList.add('border-green-500');
+    
+    setTimeout(() => {
+      correctSlot.classList.remove('bg-green-500/30');
+      correctSlot.classList.remove('border-green-500');
+    }, 2000);
+  }
+}
+
+function solvePuzzle() {
+  if (!puzzleGame.gameActive) return;
+  
+  // Auto-place all remaining pieces
+  const pieces = document.querySelectorAll('.puzzle-piece.cursor-move');
+  const slots = document.querySelectorAll('.puzzle-slot:not(:has(.puzzle-piece))');
+  
+  pieces.forEach(piece => {
+    const correctRow = piece.dataset.correctRow;
+    const correctCol = piece.dataset.correctCol;
+    const correctSlot = document.querySelector(`[data-row="${correctRow}"][data-col="${correctCol}"]`);
+    
+    if (correctSlot && !correctSlot.querySelector('.puzzle-piece')) {
+      correctSlot.appendChild(piece);
+      correctSlot.classList.add('correct');
+      piece.classList.remove('cursor-move');
+      puzzleGame.placedPieces++;
+    }
+  });
+  
+  document.getElementById('puzzleProgress').textContent = `${puzzleGame.placedPieces}/9`;
+  
+  if (puzzleGame.placedPieces === 9) {
+    endPuzzleGame(true);
+  }
+}
+
+function endPuzzleGame(win) {
+  clearInterval(puzzleGame.timer);
+  puzzleGame.gameActive = false;
+  
+  gameStats.puzzleTime = 120 - puzzleGame.time;
+  gameStats.totalScore = 100 + (puzzleGame.placedPieces * 10) - (gameStats.hintsUsed * 5);
+  gameStats.puzzleCompleted = win;
+  
+  if (win) {
+    // FIXED: Properly show final screen after winning
+    setTimeout(() => {
+      showFinalScreen();
+    }, 1500);
+  } else {
+    alert('Time\'s up! Try again! ⏰');
+    document.getElementById('startPuzzle').textContent = 'Try Again 🔄';
+    document.getElementById('startPuzzle').classList.remove('hidden');
+    document.getElementById('solvePuzzle').classList.add('hidden');
+  }
+}
+
+// Puzzle Game Controls
+document.getElementById('startPuzzle').addEventListener('click', startPuzzleGame);
+document.getElementById('hintPuzzle').addEventListener('click', useHint);
+document.getElementById('solvePuzzle').addEventListener('click', solvePuzzle);
+
+// Initialize puzzle when stage 5 is shown
+const stage5Observer = new MutationObserver(() => {
+  if (!document.getElementById("stage5").classList.contains('hidden-stage')) {
+    initializePuzzleGame();
+  }
+});
+
+stage5Observer.observe(document.getElementById("stage5"), {
+  attributes: true,
+  attributeFilter: ['class']
+});
+
+// FINAL SCREEN
+function showFinalScreen() {
+  console.log('Showing final screen...'); // Debug log
+  
+  // Update final stats
+  document.getElementById('finalMemoryMoves').textContent = gameStats.memoryMoves;
+  document.getElementById('finalPuzzleTime').textContent = gameStats.puzzleTime;
+  document.getElementById('finalTotalScore').textContent = `${gameStats.totalScore} pts`;
+  document.getElementById('finalHintsUsed').textContent = `${gameStats.hintsUsed}/3`;
+  
+  // Show final screen
+  document.querySelectorAll('[id^="stage"]').forEach(stage => {
+    stage.classList.add('hidden-stage');
+  });
+  document.getElementById('final').classList.remove('hidden-stage');
+  currentStage = 'final';
+  updateProgress();
+  
+  // Trigger confetti
+  createConfetti();
+}
+
+function createConfetti() {
+  const container = document.getElementById('confettiContainer');
+  const colors = ['#ff6b8b', '#ff8e53', '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57'];
+  
+  for (let i = 0; i < 150; i++) {
+    const confetti = document.createElement('div');
+    confetti.style.position = 'absolute';
+    confetti.style.width = Math.random() * 10 + 5 + 'px';
+    confetti.style.height = Math.random() * 10 + 5 + 'px';
+    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+    confetti.style.left = Math.random() * 100 + '%';
+    confetti.style.top = '-20px';
+    confetti.style.opacity = Math.random() + 0.5;
+    
+    const animation = confetti.animate([
+      { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+      { transform: `translateY(${window.innerHeight}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }
+    ], {
+      duration: Math.random() * 3000 + 2000,
+      easing: 'cubic-bezier(0.215, 0.61, 0.355, 1)'
+    });
+    
+    container.appendChild(confetti);
+    
+    animation.onfinish = () => confetti.remove();
+  }
+}
+
+// Restart Game
+document.getElementById('restartGame').addEventListener('click', () => {
+  tapCount = 0;
+  hintClicks = 0;
+  
+  const hintBtn = document.getElementById('hintBtn');
+  hintBtn.textContent = 'Need a hint? Click me';
+  hintBtn.disabled = false;
+  hintBtn.classList.remove('opacity-50');
+  hintBtn.style.position = 'static';
+  
+  document.getElementById('hintText').classList.add('hidden');
+  
+  gameStats = {
+    memoryMoves: 0,
+    puzzleTime: 0,
+    totalScore: 0,
+    hintsUsed: 0,
+    puzzleCompleted: false
+  };
+  
+  showStage(1);
+});
+
+// Share Game
+document.getElementById('shareGame').addEventListener('click', () => {
+  const shareText = `Hey! I scored ${gameStats.totalScore} points in Aadil's puzzle game!\n🧠 Memory Moves: ${gameStats.memoryMoves}\n🧩 Puzzle Time: ${gameStats.puzzleTime}s\n🏆 Total Score: ${gameStats.totalScore}\n\nI earned 2 kisses and 1 tight hug! 💋🤗`;
+  
+  if (navigator.share) {
+    navigator.share({
+      title: 'Love Puzzle Adventure',
+      text: shareText
+    });
+  } else {
+    navigator.clipboard.writeText(shareText);
+    alert('Screenshot text copied! 📋\n\nTake a screenshot and share it! 📸');
+  }
+});
+
+// Initialize first stage
+showStage(1);
+
+// Fix for mobile viewport height
+function setVH() {
+  let vh = window.innerHeight * 0.01;
+  document.documentElement.style.setProperty('--vh', `${vh}px`);
+}
+
+setVH();
+window.addEventListener('resize', setVH);
+
+// Debug logging
+console.log('Game initialized successfully!');
+</script>
+
+</body>
+</html>
